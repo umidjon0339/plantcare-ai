@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { LeafArt } from "@/components/LeafArt";
 import { useLanguage } from "@/components/LanguageProvider";
-import type { PredictionResponse } from "@/lib/api";
+import { labelFor, type ModelManifest, type Prediction } from "@/lib/classifier";
 import { formatPercent } from "@/lib/upload";
 
 const CARD = "flex h-full min-h-0 flex-col rounded-3xl border border-neutral-200 bg-white shadow-sm";
@@ -53,19 +53,23 @@ const list = { hidden: {}, show: { transition: { staggerChildren: 0.07, delayChi
 const item = { hidden: { opacity: 0, y: 6 }, show: { opacity: 1, y: 0 } };
 
 export function ResultCard({
+  manifest,
   result,
   previewUrl,
   onReset,
 }: {
-  result: PredictionResponse;
+  manifest: ModelManifest;
+  result: Prediction;
   previewUrl: string | null;
   onReset: () => void;
 }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const { prediction, alternatives, warning, disease_info: info } = result;
-  const healthy = prediction.is_healthy;
-  const uncertain = warning !== null;
+  const label = labelFor(manifest, result.top.class_name, lang);
+  const info = label.info;
+  const healthy = label.is_healthy;
+  const uncertain = result.uncertain;
+  const alternatives = result.alternatives.map((alt) => ({ ...alt, ...labelFor(manifest, alt.class_name, lang) }));
 
   return (
     <motion.div
@@ -93,13 +97,13 @@ export function ResultCard({
             {healthy ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />}
             {healthy ? t.result.healthy : t.result.disease}
           </motion.span>
-          <p className="mt-1.5 text-sm text-neutral-500">{prediction.plant}</p>
+          <p className="mt-1.5 text-sm text-neutral-500">{label.plant}</p>
           <h2 className="text-xl font-semibold leading-tight text-neutral-900 sm:text-2xl" data-testid="predicted-condition">
-            {prediction.condition}
+            {label.condition}
           </h2>
         </div>
         <div className="flex flex-col items-center gap-0.5" title={t.result.confidenceNote}>
-          <ConfidenceRing value={prediction.confidence} uncertain={uncertain} />
+          <ConfidenceRing value={result.top.confidence} uncertain={uncertain} />
           <span className="text-[11px] text-neutral-500">{t.result.confidence}</span>
         </div>
       </div>

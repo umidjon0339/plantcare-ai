@@ -1,6 +1,6 @@
 # PlantCare AI — Plant Disease Detection
 
-PlantCare AI classifies photos of pepper, potato and tomato leaves into 15 classes (12 diseases or pests and 3 healthy classes) using a convolutional neural network that runs entirely on a laptop CPU. It is an end-to-end machine learning portfolio project. It covers dataset auditing with leakage-aware splitting, three model experiments (a CNN from scratch, ResNet18 transfer learning and MobileNetV3), honest evaluation, a FastAPI inference service and a Next.js web interface.
+PlantCare AI classifies photos of pepper, potato and tomato leaves into 15 classes (12 diseases or pests and 3 healthy classes) using a convolutional neural network trained on a laptop CPU. The deployed website runs the model **inside the visitor's browser** (ONNX Runtime Web), so photos never leave the device and no server is needed. It is an end-to-end machine learning portfolio project. It covers dataset auditing with leakage-aware splitting, three model experiments (a CNN from scratch, ResNet18 transfer learning and MobileNetV3), honest evaluation, a FastAPI inference service and a Next.js web interface.
 
 > **Educational use only.** Predictions are not an agricultural diagnosis. The model was trained on lab-style photos and is expected to perform worse on real field photos (see [Limitations](#model-limitations)).
 
@@ -10,7 +10,8 @@ PlantCare AI classifies photos of pepper, potato and tomato leaves into 15 class
 - **Three experiments:** a small CNN trained from scratch, ResNet18 and MobileNetV3-Large (two-phase transfer learning), all trained on CPU with early stopping, best-checkpoint saving and interrupt-safe history.
 - **Evaluation:** accuracy, macro and weighted precision/recall/F1, per-class metrics, confusion matrices, parameter counts, checkpoint size and single-image CPU latency at several thread counts ([results/comparison.md](results/comparison.md)).
 - **Model selection on validation data only:** the test set never influences which model ships.
-- **FastAPI service:** the model is loaded once at startup, with upload size, MIME-type and real-content validation, consistent JSON errors, and a clear model-not-ready state (no fake predictions).
+- **In-browser inference:** the selected model is exported to ONNX and run with WebAssembly. Preprocessing reproduces PIL's resize arithmetic exactly; on 150 test photos the browser matched Python on every prediction and displayed percentage.
+- **FastAPI service (optional):** the model is loaded once at startup, with upload size, MIME-type and real-content validation, consistent JSON errors, and a clear model-not-ready state (no fake predictions).
 - **Next.js interface:** one-screen, minimal design in **Uzbek and English** (Uzbek by default), with a 3-step guide, drag-and-drop upload, scanning animation, confidence ring, short advice, alternatives, expandable sourced details and plain-language errors. Animations use `motion` and respect reduced-motion settings.
 
 ## Screenshots
@@ -25,9 +26,9 @@ Real predictions from the served model. The leaf photo comes from the PlantVilla
 
 | Area | Tools |
 |---|---|
-| Machine learning | Python 3.14, PyTorch 2.15 (CPU build), torchvision, scikit-learn, NumPy, Pillow, Matplotlib |
+| Machine learning | Python 3.14, PyTorch 2.15 (CPU build), torchvision, ONNX + ONNX Runtime, scikit-learn, NumPy, Pillow, Matplotlib |
 | Backend | FastAPI, Uvicorn, Pydantic, python-multipart |
-| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, motion, lucide-react |
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, ONNX Runtime Web (WebAssembly), motion, lucide-react |
 | Testing | pytest, FastAPI TestClient, Vitest, Testing Library, ESLint, `tsc` |
 
 ## Architecture
@@ -43,11 +44,14 @@ flowchart LR
         E --> M[compare_models.py<br/>select on validation]
         M --> F[artifacts/model.pth]
     end
-    subgraph Online["Online"]
-        U[Browser<br/>Next.js UI] -- "POST /predict (image)" --> A[FastAPI<br/>backend/app]
-        A -- JSON result --> U
-        F -. loaded once at startup .-> A
-        K[disease_info.json] --> A
+    F --> X[export_onnx.py<br/>verify on test set]
+    X --> O[frontend/public/model/<br/>model .onnx + model.json]
+    subgraph Browser["Visitor's browser (Vercel static site)"]
+        U[Next.js UI] --> R[ONNX Runtime Web<br/>WebAssembly]
+        O -. downloaded once, cached .-> R
+    end
+    subgraph Optional["Optional server API"]
+        F -. loaded at startup .-> A[FastAPI<br/>backend/app]
     end
 ```
 
@@ -130,7 +134,15 @@ python -m ml.src.compare_models                     # comparison table/charts + 
 
 `compare_models` copies the model with the best **validation** accuracy to `artifacts/model.pth` and writes `artifacts/class_names.json`.
 
-### 4. Start the backend
+### 4. Export the model for the browser
+
+```bash
+python -m ml.src.export_onnx                       # add --quantize to try an int8 copy
+```
+
+This writes `frontend/public/model/<model_id>.onnx` and `model.json` (preprocessing settings, class list, English and Uzbek disease text). It then checks the ONNX model against PyTorch on the whole test split and saves the result to `results/onnx_export.json`. For this model, the ONNX copy agreed with PyTorch on 3,089 of 3,089 test images (accuracy 98.12% for both). An int8 copy (4.7 MB) lost 9.2 points of accuracy, so the script rejected it automatically.
+
+### 5. Start the backend (optional)
 
 ```bash
 uvicorn backend.app.main:app --reload               # http://localhost:8000, docs at /docs
@@ -144,16 +156,15 @@ uvicorn backend.app.main:app --reload               # http://localhost:8000, doc
 
 Without a model file the API still starts: `/health` reports `model_loaded: false` and `/predict` returns `503`.
 
-### 5. Start the frontend
+### 6. Start the frontend
 
 ```bash
 cd frontend
-cp .env.example .env.local                          # set NEXT_PUBLIC_API_URL if the API is not on :8000
 npm run dev                                         # http://localhost:3000
 # Production: npm run build && npm start
 ```
 
-### 6. Use inference from Python
+### 7. Use inference from Python
 
 ```python
 from pathlib import Path
@@ -165,7 +176,7 @@ result = predictor.predict(Image.open("leaf.jpg"))
 print(result.prediction.class_name, result.prediction.confidence, result.warning)
 ```
 
-### 7. Run the tests
+### 8. Run the tests
 
 ```bash
 python -m pytest                                    # backend + ML pipeline
@@ -228,7 +239,9 @@ All numbers come from [results/comparison.md](results/comparison.md), measured o
 
 ## Deployment
 
-The API ships as a Docker image (`docker build -t plantcare-api .`, about 320 MB RAM when running). The site deploys to Vercel with `frontend` as the root directory. Step-by-step instructions for Hugging Face Spaces and Vercel are in [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md#6-deployment-).
+The website is a static Next.js site with the model inside, so it deploys to **Vercel for free with no server**: import the repository, set **Root Directory** to `frontend`, and deploy. Visitors download the model once (17 MB, plus a 15 MB WebAssembly runtime), and their browser caches both.
+
+The FastAPI service is optional, for apps that need a server API. It ships as a Docker image (`docker build -t plantcare-api .`, about 320 MB RAM when running). Details are in [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md#6-deployment-).
 
 ## Model limitations
 

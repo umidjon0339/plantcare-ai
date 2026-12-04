@@ -13,10 +13,9 @@ const uz = {
   subtitle: "Barg rasmini yuklang — sunʼiy intellekt kasallikni aniqlashga yordam beradi.",
   steps: ["Rasm yuklang", "Tekshiring", "Natijani oling"],
   status: {
-    checking: "Ulanmoqda…",
+    loading: "Model yuklanmoqda…",
     ready: "Model tayyor",
-    noModel: "Model yuklanmagan",
-    offline: "Server bilan aloqa yoʻq",
+    error: "Model yuklanmadi",
   },
   upload: {
     drop: "Barg rasmini shu yerga tashlang",
@@ -51,24 +50,23 @@ const uz = {
     again: "Yangi rasm",
   },
   errors: {
-    title: "Tekshirib boʻlmadi",
-    offline: "Serverga ulanib boʻlmadi. Backend ishga tushganini tekshiring.",
-    noModel: "Serverda model yuklanmagan.",
-    tooLarge: "Fayl juda katta.",
-    badType: "Bu fayl turi qoʻllanmaydi.",
+    loadFailed: "Modelni yuklab boʻlmadi. Internetni tekshirib, sahifani yangilang.",
+    tooManyPixels: "Rasm oʻlchami juda katta (40 megapikseldan koʻp).",
     badImage: "Fayl rasm emas yoki shikastlangan.",
     generic: "Nimadir xato ketdi. Qayta urinib koʻring.",
   },
+  retry: "Qayta urinish",
   info: {
     open: "Qanday ishlaydi?",
     close: "Yopish",
     title: "Qanday ishlaydi?",
     how: [
       "Bitta barg rasmini yuklaysiz.",
-      "Neyron tarmoq rasmni oʻrganilgan holatlar bilan solishtiradi.",
+      "Neyron tarmoq rasmni shu brauzerning oʻzida tahlil qiladi — rasm hech qayerga yuborilmaydi.",
       "Eng ehtimolli holat, ishonch darajasi va maslahatlar koʻrsatiladi.",
     ],
     knows: "Nimalarni taniydi",
+    firstLoad: "Model birinchi ochilishda bir marta yuklanadi, keyin brauzer xotirasidan tez ochiladi.",
     conditions: (n: number) => `${n} ta holat`,
     limitsTitle: "Bilish kerak",
     limits: [
@@ -77,7 +75,7 @@ const uz = {
       "Bu agronom tashxisi emas. Muhim qarorlar uchun mutaxassisga murojaat qiling.",
     ],
   },
-  disclaimer: "Faqat taʼlim maqsadida. Agronom tashxisi oʻrnini bosmaydi.",
+  disclaimer: "Rasm qurilmangizdan chiqmaydi · Faqat taʼlim maqsadida, agronom tashxisi emas.",
 };
 
 type Dictionary = typeof uz;
@@ -88,10 +86,9 @@ const en: Dictionary = {
   subtitle: "Upload a leaf photo and AI will help spot possible diseases.",
   steps: ["Upload a photo", "Check it", "Get the result"],
   status: {
-    checking: "Connecting…",
+    loading: "Loading model…",
     ready: "Model ready",
-    noModel: "No model loaded",
-    offline: "Server unreachable",
+    error: "Model failed to load",
   },
   upload: {
     drop: "Drop a leaf photo here",
@@ -126,24 +123,23 @@ const en: Dictionary = {
     again: "New photo",
   },
   errors: {
-    title: "Could not check the photo",
-    offline: "Cannot reach the server. Check that the backend is running.",
-    noModel: "No model is loaded on the server.",
-    tooLarge: "The file is too large.",
-    badType: "This file type is not supported.",
+    loadFailed: "The model could not be downloaded. Check your connection and reload the page.",
+    tooManyPixels: "The image is too large (more than 40 megapixels).",
     badImage: "The file is not an image or is damaged.",
     generic: "Something went wrong. Please try again.",
   },
+  retry: "Try again",
   info: {
     open: "How it works",
     close: "Close",
     title: "How it works",
     how: [
       "You upload a photo of one leaf.",
-      "A neural network compares it with the conditions it has learned.",
+      "A neural network analyses it right here in your browser — the photo is never uploaded.",
       "You see the most likely condition, a confidence score and advice.",
     ],
     knows: "What it recognises",
+    firstLoad: "The model downloads once on the first visit; after that it starts fast from the browser cache.",
     conditions: (n: number) => `${n} conditions`,
     limitsTitle: "Good to know",
     limits: [
@@ -152,7 +148,7 @@ const en: Dictionary = {
       "Not an agronomist's diagnosis. Ask an expert before important decisions.",
     ],
   },
-  disclaimer: "Educational use only. Not a substitute for an agronomist.",
+  disclaimer: "Your photo never leaves your device · Educational use only, not an agronomist.",
 };
 
 export const DICTIONARIES: Record<Lang, Dictionary> = { uz, en };

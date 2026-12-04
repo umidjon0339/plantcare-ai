@@ -7,79 +7,51 @@ import { InfoDialog } from "@/components/InfoDialog";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ResultCard, ResultPlaceholder } from "@/components/ResultPanel";
 import { Stepper } from "@/components/Stepper";
-import { TopBar, type ServerStatus } from "@/components/TopBar";
+import { TopBar, type ModelStatus } from "@/components/TopBar";
 import { UploadPanel } from "@/components/UploadPanel";
-import { ApiError, fetchModelInfo, predictImage, type ModelInfo, type PredictionResponse } from "@/lib/api";
-import type { Dictionary, Lang } from "@/lib/i18n";
+import { ImageDecodeError, loadClassifier, type Classifier, type Prediction } from "@/lib/classifier";
+import type { Dictionary } from "@/lib/i18n";
 import { DEFAULT_MAX_UPLOAD_MB } from "@/lib/upload";
 
-type ModelState = { status: "loading" } | { status: "error" } | { status: "loaded"; info: ModelInfo };
+type ModelState = { status: "loading"; progress: number | null } | { status: "error" } | { status: "ready"; classifier: Classifier };
 
 type PredictionState =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "success"; result: PredictionResponse; lang: Lang }
-  | { status: "error"; message: string };
-
-function errorMessage(error: unknown, t: Dictionary): string {
-  if (!(error instanceof ApiError)) return t.errors.generic;
-  switch (error.status) {
-    case 0:
-      return t.errors.offline;
-    case 413:
-      return t.errors.tooLarge;
-    case 415:
-      return t.errors.badType;
-    case 422:
-      return t.errors.badImage;
-    case 503:
-      return t.errors.noModel;
-    default:
-      return t.errors.generic;
-  }
-}
+  | { status: "success"; result: Prediction }
+  | { status: "error"; reason: keyof Dictionary["errors"] };
 
 export function Analyzer() {
-  const { lang, t } = useLanguage();
-  const [model, setModel] = useState<ModelState>({ status: "loading" });
+  const { t } = useLanguage();
+  const [model, setModel] = useState<ModelState>({ status: "loading", progress: null });
+  const [attempt, setAttempt] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [prediction, setPrediction] = useState<PredictionState>({ status: "idle" });
   const [infoOpen, setInfoOpen] = useState(false);
   const previewRef = useRef<string | null>(null);
-  const requestRef = useRef<AbortController | null>(null);
+  const runRef = useRef(0);
 
-  // Model info (re-fetched so class names follow the language).
+  // Download the model once; the browser caches it for later visits.
   useEffect(() => {
-    const controller = new AbortController();
-    fetchModelInfo(lang, controller.signal)
-      .then((info) => setModel({ status: "loaded", info }))
-      .catch(() => {
-        if (!controller.signal.aborted) setModel({ status: "error" });
-      });
-    return () => controller.abort();
-  }, [lang]);
-
-  // When the language changes, quietly fetch the shown result again in the new language.
-  useEffect(() => {
-    if (prediction.status !== "success" || prediction.lang === lang || !file) return;
-    const controller = new AbortController();
-    predictImage(file, lang, controller.signal)
-      .then((result) => setPrediction({ status: "success", result, lang }))
-      .catch(() => {}); // Keep showing the previous-language result.
-    return () => controller.abort();
-  }, [lang, prediction, file]);
+    let active = true;
+    loadClassifier((progress) => active && setModel({ status: "loading", progress }))
+      .then((classifier) => active && setModel({ status: "ready", classifier }))
+      .catch(() => active && setModel({ status: "error" }));
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
 
   useEffect(
     () => () => {
-      requestRef.current?.abort();
       if (previewRef.current) URL.revokeObjectURL(previewRef.current);
     },
     [],
   );
 
   function selectFile(next: File | null) {
-    requestRef.current?.abort();
+    runRef.current++; // Ignore any analysis still running for the previous photo.
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
     previewRef.current = next ? URL.createObjectURL(next) : null;
     setPreviewUrl(previewRef.current);
@@ -88,39 +60,55 @@ export function Analyzer() {
   }
 
   async function analyze() {
-    if (!file) return;
-    requestRef.current?.abort();
-    const controller = new AbortController();
-    requestRef.current = controller;
+    if (!file || model.status !== "ready") return;
+    const run = ++runRef.current;
     setPrediction({ status: "loading" });
     try {
-      const result = await predictImage(file, lang, controller.signal);
-      setPrediction({ status: "success", result, lang });
+      // Let the scanning animation start before the CPU-heavy work.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const result = await model.classifier.predict(file);
+      if (run === runRef.current) setPrediction({ status: "success", result });
     } catch (error) {
-      if (!controller.signal.aborted) setPrediction({ status: "error", message: errorMessage(error, t) });
+      if (run !== runRef.current) return;
+      const reason = error instanceof ImageDecodeError ? (error.reason === "pixels" ? "tooManyPixels" : "badImage") : "generic";
+      setPrediction({ status: "error", reason });
     }
   }
 
   const closeInfo = useCallback(() => setInfoOpen(false), []);
+  const retry = () => {
+    setModel({ status: "loading", progress: null });
+    setAttempt((n) => n + 1);
+  };
 
-  const serverStatus: ServerStatus =
-    model.status === "loading" ? "checking" : model.status === "error" ? "offline" : model.info.model_ready ? "ready" : "noModel";
-  const maxUploadMb = model.status === "loaded" ? model.info.max_upload_mb : DEFAULT_MAX_UPLOAD_MB;
+  const status: ModelStatus = model.status;
+  const progress = model.status === "loading" ? model.progress : null;
+  const manifest = model.status === "ready" ? model.classifier.manifest : null;
   const showResult = prediction.status === "success";
   const step = showResult ? 2 : file ? 1 : 0;
-  const blockedReason = serverStatus === "offline" ? t.errors.offline : serverStatus === "noModel" ? t.errors.noModel : null;
+  const message =
+    prediction.status === "error" ? t.errors[prediction.reason] : model.status === "error" ? t.errors.loadFailed : null;
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex h-dvh min-h-[600px] flex-col">
-        <TopBar status={serverStatus} onInfo={() => setInfoOpen(true)} />
+        <TopBar status={status} progress={progress} onInfo={() => setInfoOpen(true)} />
+        <div className="h-0.5 w-full" aria-hidden="true">
+          <AnimatePresence>
+            {model.status === "loading" && (
+              <motion.div
+                className="h-full bg-green-600"
+                initial={{ width: "0%" }}
+                animate={{ width: `${Math.max((progress ?? 0) * 100, 4)}%` }}
+                exit={{ opacity: 0 }}
+                transition={{ ease: "easeOut" }}
+              />
+            )}
+          </AnimatePresence>
+        </div>
 
         <main className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6">
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center"
-          >
+          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="text-center">
             <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">{t.title}</h1>
             <p className="mt-1 hidden text-neutral-500 sm:block">{t.subtitle}</p>
           </motion.div>
@@ -135,16 +123,23 @@ export function Analyzer() {
                 onSelect={selectFile}
                 onAnalyze={analyze}
                 loading={prediction.status === "loading"}
-                disabled={serverStatus !== "ready"}
-                maxUploadMb={maxUploadMb}
-                error={prediction.status === "error" ? prediction.message : blockedReason}
+                disabled={model.status !== "ready"}
+                maxUploadMb={DEFAULT_MAX_UPLOAD_MB}
+                error={message}
+                onRetry={model.status === "error" ? retry : undefined}
               />
             </section>
 
             <section aria-label={t.steps[2]} className={`min-h-0 ${showResult ? "" : "hidden lg:block"}`}>
               <AnimatePresence mode="wait">
-                {prediction.status === "success" ? (
-                  <ResultCard key="result" result={prediction.result} previewUrl={previewUrl} onReset={() => selectFile(null)} />
+                {prediction.status === "success" && manifest ? (
+                  <ResultCard
+                    key="result"
+                    manifest={manifest}
+                    result={prediction.result}
+                    previewUrl={previewUrl}
+                    onReset={() => selectFile(null)}
+                  />
                 ) : (
                   <ResultPlaceholder key="placeholder" />
                 )}
@@ -153,10 +148,10 @@ export function Analyzer() {
           </div>
         </main>
 
-        <footer className="pb-3 text-center text-xs text-neutral-400">{t.disclaimer}</footer>
+        <footer className="px-4 pb-3 text-center text-xs text-neutral-400">{t.disclaimer}</footer>
       </div>
 
-      <InfoDialog open={infoOpen} onClose={closeInfo} model={model.status === "loaded" ? model.info : null} />
+      <InfoDialog open={infoOpen} onClose={closeInfo} manifest={manifest} />
     </MotionConfig>
   );
 }

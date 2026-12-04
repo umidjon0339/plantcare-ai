@@ -2,3 +2,7 @@
 -r ../backend/requirements.txt
 scikit-learn==1.9.1
 matplotlib==3.11.2
+# ONNX export for in-browser inference (python -m ml.src.export_onnx)
+onnx==1.23.2
+onnxscript==0.7.2
+onnxruntime==1.31.1

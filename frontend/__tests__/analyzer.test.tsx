@@ -3,48 +3,54 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Analyzer } from "@/components/Analyzer";
 import { LanguageProvider, setLang } from "@/components/LanguageProvider";
-import type { ModelInfo, PredictionResponse } from "@/lib/api";
+import { ImageDecodeError, type ModelManifest, type Prediction } from "@/lib/classifier";
 
-// Test fixtures for the mocked API, not real model output.
-const READY_MODEL: ModelInfo = {
-  model_ready: true,
+// The real ONNX model cannot run in jsdom; the loader is replaced by a fake classifier.
+// These fixtures are test data, not model output.
+const MANIFEST: ModelManifest = {
+  model_id: "mobilenet-test",
   architecture: "mobilenet_v3_large",
-  model_id: "mobilenet-test",
-  num_classes: 2,
+  file: "test.onnx",
+  precision: "fp32",
   image_size: 160,
-  class_names: ["Tomato_Early_blight", "Tomato_healthy"],
-  classes: [
-    { class_name: "Tomato_Early_blight", plant: "Tomato", condition: "Early blight", is_healthy: false },
-    { class_name: "Tomato_healthy", plant: "Tomato", condition: "Healthy", is_healthy: true },
-  ],
-  supported_formats: ["JPEG", "PNG", "WebP"],
-  max_upload_mb: 10,
+  mean: [0.485, 0.456, 0.406],
+  std: [0.229, 0.224, 0.225],
   low_confidence_threshold: 0.6,
+  class_names: ["Tomato_Early_blight", "Tomato_healthy"],
+  classes: {
+    Tomato_Early_blight: {
+      is_healthy: false,
+      sources: [{ title: "Extension fact sheet", url: "https://example.org/early-blight" }],
+      en: { plant: "Tomato", condition: "Early blight", description: "A fungal disease.", symptoms: ["Target-like spots"], prevention: ["Rotate crops"] },
+      uz: { plant: "Pomidor", condition: "Alternarioz (erta kuyish)", description: "Zamburugʻ kasalligi.", symptoms: ["Nishonsimon dogʻlar"], prevention: ["Almashlab eking"] },
+    },
+    Tomato_healthy: {
+      is_healthy: true,
+      sources: [],
+      en: { plant: "Tomato", condition: "Healthy", description: "", symptoms: [], prevention: [] },
+      uz: { plant: "Pomidor", condition: "Sogʻlom", description: "", symptoms: [], prevention: [] },
+    },
+  },
 };
 
-const PREDICTION: PredictionResponse = {
-  success: true,
-  prediction: { class_name: "Tomato_Early_blight", plant: "Tomato", condition: "Early blight", is_healthy: false, confidence: 0.42 },
-  alternatives: [{ class_name: "Tomato_healthy", plant: "Tomato", condition: "Healthy", is_healthy: true, confidence: 0.3 }],
-  warning: "Low confidence (42%).",
-  inference_time_ms: 12.3,
-  model_id: "mobilenet-test",
-  disease_info: { description: "A fungal disease.", symptoms: ["Target-like spots"], prevention: ["Rotate crops"], sources: [] },
+const UNCERTAIN: Prediction = {
+  top: { class_name: "Tomato_Early_blight", confidence: 0.42 },
+  alternatives: [{ class_name: "Tomato_healthy", confidence: 0.3 }],
+  uncertain: true,
+  inferenceMs: 40,
 };
 
-const PREDICTION_UZ: PredictionResponse = {
-  ...PREDICTION,
-  prediction: { ...PREDICTION.prediction, plant: "Pomidor", condition: "Alternarioz (erta kuyish)" },
-};
+const loader = vi.hoisted(() => ({ load: vi.fn() }));
+vi.mock("@/lib/classifier", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/classifier")>()),
+  loadClassifier: loader.load,
+}));
 
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-}
-
-function mockApi(modelInfo: ModelInfo, predict: (url: string) => Response) {
-  const fetchMock = vi.fn(async (url: string) => (url.includes("/model-info") ? json(modelInfo) : predict(url)));
-  vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
+function readyModel(predict: () => Promise<Prediction>) {
+  loader.load.mockImplementation(async (onProgress?: (f: number) => void) => {
+    onProgress?.(0.5);
+    return { manifest: MANIFEST, predict: vi.fn(predict) };
+  });
 }
 
 function renderApp() {
@@ -55,11 +61,8 @@ function renderApp() {
   );
 }
 
-function chooseFile(file: File) {
-  fireEvent.change(screen.getByTestId("file-input"), { target: { files: [file] } });
-}
-
 const leaf = () => new File(["fake-bytes"], "leaf.jpg", { type: "image/jpeg" });
+const chooseFile = (file: File) => fireEvent.change(screen.getByTestId("file-input"), { target: { files: [file] } });
 const checkButton = () => screen.getByRole("button", { name: /check leaf|tekshirish/i }) as HTMLButtonElement;
 
 beforeEach(() => {
@@ -71,11 +74,12 @@ afterEach(() => {
   cleanup();
   window.localStorage.clear();
   vi.unstubAllGlobals();
+  loader.load.mockReset();
 });
 
-describe("Analyzer", () => {
-  it("uploads an image and shows the verdict, warning, advice and alternatives", async () => {
-    mockApi(READY_MODEL, () => json(PREDICTION));
+describe("Analyzer (in-browser model)", () => {
+  it("analyses a photo and shows verdict, warning, advice, alternatives and details", async () => {
+    readyModel(async () => UNCERTAIN);
     renderApp();
     await screen.findByText("Model ready");
     expect(checkButton().disabled).toBe(true); // Nothing selected yet.
@@ -89,36 +93,28 @@ describe("Analyzer", () => {
     expect(screen.getByText(/Uncertain result/)).toBeTruthy();
     expect(screen.getByText("Rotate crops")).toBeTruthy();
     expect(screen.getByText(/Tomato · Healthy/)).toBeTruthy();
-
     fireEvent.click(screen.getByRole("button", { name: /details/i }));
     expect(await screen.findByText("Target-like spots")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Extension fact sheet/ })).toBeTruthy();
   });
 
-  it("uses Uzbek by default and asks the API for Uzbek text", async () => {
+  it("shows the result in Uzbek by default and switches language instantly", async () => {
     window.localStorage.clear();
-    const fetchMock = mockApi(READY_MODEL, () => json(PREDICTION_UZ));
+    readyModel(async () => UNCERTAIN);
     renderApp();
     expect(await screen.findByText("Model tayyor")).toBeTruthy();
     chooseFile(leaf());
+    await screen.findByAltText(/leaf.jpg/);
     fireEvent.click(checkButton());
     expect((await screen.findByTestId("predicted-condition")).textContent).toBe("Alternarioz (erta kuyish)");
-    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/predict?lang=uz"))).toBe(true);
+    expect(screen.getByText("Almashlab eking")).toBeTruthy();
+
+    act(() => setLang("en"));
+    expect(screen.getByTestId("predicted-condition").textContent).toBe("Early blight");
   });
 
-  it("re-fetches the shown result when the language changes", async () => {
-    mockApi(READY_MODEL, (url) => json(url.endsWith("lang=uz") ? PREDICTION_UZ : PREDICTION));
-    renderApp();
-    await screen.findByText("Model ready");
-    chooseFile(leaf());
-    fireEvent.click(checkButton());
-    await screen.findByText("Early blight");
-
-    act(() => setLang("uz"));
-    expect(await screen.findByText("Alternarioz (erta kuyish)")).toBeTruthy();
-  });
-
-  it("rejects unsupported files before uploading", async () => {
-    mockApi(READY_MODEL, () => json(PREDICTION));
+  it("rejects unsupported files before analysing", async () => {
+    readyModel(async () => UNCERTAIN);
     renderApp();
     await screen.findByText("Model ready");
     chooseFile(new File(["x"], "notes.txt", { type: "text/plain" }));
@@ -126,37 +122,47 @@ describe("Analyzer", () => {
     expect(screen.queryByAltText(/Selected photo/)).toBeNull();
   });
 
-  it("shows API errors in plain language", async () => {
-    mockApi(READY_MODEL, () => json({ success: false, detail: "The image file is corrupted or truncated." }, 422));
+  it("explains unreadable images in plain language", async () => {
+    readyModel(async () => {
+      throw new ImageDecodeError("decode");
+    });
     renderApp();
     await screen.findByText("Model ready");
     chooseFile(leaf());
+    await screen.findByAltText(/leaf.jpg/);
     fireEvent.click(checkButton());
     expect(await screen.findByText("The file is not an image or is damaged.")).toBeTruthy();
   });
 
-  it("disables checking when no model is loaded", async () => {
-    mockApi({ ...READY_MODEL, model_ready: false, architecture: null, class_names: [], classes: [] }, () => json(PREDICTION));
+  it("keeps checking disabled while the model downloads", async () => {
+    loader.load.mockImplementation((onProgress?: (f: number) => void) => {
+      onProgress?.(0.25);
+      return new Promise(() => {}); // Never finishes.
+    });
     renderApp();
-    expect(await screen.findByText("No model loaded")).toBeTruthy();
+    expect(await screen.findByText(/Loading model… 25%/)).toBeTruthy();
     chooseFile(leaf());
     await waitFor(() => expect(checkButton().disabled).toBe(true));
   });
 
-  it("reports an unreachable backend", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+  it("reports a failed download and retries", async () => {
+    loader.load.mockRejectedValueOnce(new Error("offline"));
     renderApp();
-    expect(await screen.findByText("Server unreachable")).toBeTruthy();
-    expect(screen.getByText(/Cannot reach the server/)).toBeTruthy();
+    expect(await screen.findByText("Model failed to load")).toBeTruthy();
+    expect(screen.getByText(/could not be downloaded/)).toBeTruthy();
+
+    readyModel(async () => UNCERTAIN);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Model ready")).toBeTruthy();
   });
 
   it("opens the help dialog with the model's own class list", async () => {
-    mockApi(READY_MODEL, () => json(PREDICTION));
+    readyModel(async () => UNCERTAIN);
     renderApp();
     await screen.findByText("Model ready");
     fireEvent.click(screen.getByRole("button", { name: /how it works/i }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog.textContent).toMatch(/Tomato · 2 conditions/);
-    expect(dialog.textContent).toMatch(/Early blight/);
+    expect(dialog.textContent).toMatch(/never uploaded/);
   });
 });

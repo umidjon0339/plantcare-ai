@@ -1,0 +1,24 @@
+{
+  "model_id": "mobilenet_v3_large-20261203-191647",
+  "fp32": {
+    "file": "mobilenet_v3_large-20261203-191647.onnx",
+    "mb": 17.21,
+    "test_images": 3089,
+    "test_accuracy": 0.9812236969893169,
+    "pytorch_test_accuracy": 0.9812236969893169,
+    "top1_agreement_with_pytorch": 1.0,
+    "max_abs_logit_diff": 6.556510925292969e-05
+  },
+  "int8": {
+    "file": "mobilenet_v3_large-20261203-191647.int8.onnx",
+    "mb": 4.65,
+    "test_images": 3089,
+    "test_accuracy": 0.8892845581094205,
+    "pytorch_test_accuracy": 0.9812236969893169,
+    "top1_agreement_with_pytorch": 0.8928455810942052,
+    "max_abs_logit_diff": 17.93726921081543,
+    "accuracy_drop_pp": 9.194,
+    "accepted": false
+  },
+  "served_file": "mobilenet_v3_large-20261203-191647.onnx"
+}

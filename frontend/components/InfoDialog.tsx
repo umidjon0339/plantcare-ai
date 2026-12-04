@@ -5,10 +5,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef } from "react";
 
 import { useLanguage } from "@/components/LanguageProvider";
-import type { ModelInfo } from "@/lib/api";
+import { labelFor, type ModelManifest } from "@/lib/classifier";
 
-export function InfoDialog({ open, onClose, model }: { open: boolean; onClose: () => void; model: ModelInfo | null }) {
-  const { t } = useLanguage();
+export function InfoDialog({ open, onClose, manifest }: { open: boolean; onClose: () => void; manifest: ModelManifest | null }) {
+  const { lang, t } = useLanguage();
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -25,7 +25,10 @@ export function InfoDialog({ open, onClose, model }: { open: boolean; onClose: (
 
   // Group the model's own class list by plant (nothing hard-coded).
   const byPlant = new Map<string, string[]>();
-  for (const c of model?.classes ?? []) byPlant.set(c.plant, [...(byPlant.get(c.plant) ?? []), c.condition]);
+  for (const name of manifest?.class_names ?? []) {
+    const { plant, condition } = labelFor(manifest!, name, lang);
+    byPlant.set(plant, [...(byPlant.get(plant) ?? []), condition]);
+  }
 
   return (
     <AnimatePresence>
@@ -106,9 +109,11 @@ export function InfoDialog({ open, onClose, model }: { open: boolean; onClose: (
                 </ul>
               </section>
 
-              {model?.model_ready && (
+              <p className="text-neutral-600">{t.info.firstLoad}</p>
+
+              {manifest && (
                 <p className="text-xs text-neutral-400">
-                  {model.architecture} · {model.image_size}×{model.image_size} px · {model.model_id}
+                  {manifest.architecture} · {manifest.image_size}×{manifest.image_size} px · {manifest.model_id}
                 </p>
               )}
             </div>

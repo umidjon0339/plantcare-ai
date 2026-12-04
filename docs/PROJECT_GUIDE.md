@@ -15,12 +15,11 @@ A user uploads a photo of a pepper, potato or tomato leaf. The app returns:
 - a warning when confidence is below 60%;
 - a sourced description, symptoms and prevention tips.
 
-Everything runs on a **CPU**; no GPU is needed.
+Everything runs on a **CPU**; no GPU is needed. The website runs the model **in the visitor's browser**, so the photo never leaves the device.
 
 ```
-Browser (Next.js)  ──POST /predict (image)──►  FastAPI  ──►  MobileNetV3 model (artifacts/model.pth)
-       ▲                                          │
-       └──────────── JSON result ◄────────────────┘  + disease_info.json
+Browser: Next.js UI ──► ONNX Runtime Web ──► MobileNetV3 (model .onnx) ──► result + EN/UZ advice
+Optional server:  FastAPI /predict ──► same model (artifacts/model.pth)
 ```
 
 ---
@@ -120,13 +119,16 @@ Plant Disease Detection AI/
 │   ├── inspect_data.py           → artifacts/split.csv + docs/dataset_report.md
 │   ├── train.py                  training CLI (all 3 architectures)
 │   ├── evaluate.py               test metrics, confusion matrix, latency benchmark
-│   └── compare_models.py         pick winner on validation → artifacts/model.pth
+│   ├── compare_models.py         pick winner on validation → artifacts/model.pth
+│   └── export_onnx.py            → frontend/public/model/ (+ verification on the test split)
 ├── frontend/                     Next.js 16 + React 19 + Tailwind 4
 │   ├── app/                      page.tsx, layout.tsx (language provider), globals.css
 │   ├── components/               Analyzer (one-screen app + state), TopBar, Stepper, UploadPanel,
 │   │                             ResultPanel, InfoDialog, LeafArt (animated SVG), LanguageProvider
-│   ├── lib/                      api.ts (API client), upload.ts (file checks), i18n.ts (UZ/EN text)
-│   └── __tests__/                Vitest tests (17)
+│   ├── lib/                      classifier.ts (ONNX Runtime Web), preprocess.ts (exact PIL resize),
+│   │                             upload.ts (file checks), i18n.ts (UZ/EN text)
+│   ├── public/model/             exported model (.onnx) + model.json (classes, EN/UZ text)
+│   └── __tests__/                Vitest tests (26), incl. pixel-exact checks against PIL
 ├── tests/                        pytest suite (52): data, preprocessing, prediction, API, translations
 ├── artifacts/                    split.csv, class_names.json, model.pth (git-ignored weights)
 ├── results/                      metrics.json, confusion matrices, comparison charts
@@ -141,101 +143,65 @@ Plant Disease Detection AI/
 ## 5. Running locally ✅
 
 ```bash
-source .venv/bin/activate
-uvicorn backend.app.main:app --port 8000        # API → http://localhost:8000/docs
-cd frontend && npm run build && npm start       # UI  → http://localhost:3000
+cd frontend && npm install && npm run build && npm start   # site → http://localhost:3000 (model runs in the browser)
+# Optional API: source .venv/bin/activate && uvicorn backend.app.main:app --port 8000
 ```
 
-Tests: `python -m pytest` (52 passing), then `cd frontend && npm test` (17 passing).
+Tests: `python -m pytest` (52 passing), then `cd frontend && npm test` (26 passing).
 
 ---
 
-## 6. Deployment 📋
+## 6. Deployment
 
-Ready to deploy: a [`Dockerfile`](../Dockerfile) and [`.dockerignore`](../.dockerignore) for the API, plus icons and a web manifest for the site. Nothing is online yet.
-
-The site and the API are deployed **separately**:
+The whole app runs as a **static website on Vercel (free)**. The model runs in the visitor's browser, so there is no server to pay for or wake up.
 
 ```
-Vercel (free)                         Hugging Face Space (free, Docker)
-Next.js site  ──HTTPS /predict──►     FastAPI + MobileNetV3 (artifacts/model.pth)
+Vercel (static files)                     Visitor's browser
+index page, JS  ────────────────────►     Next.js UI
+model/<id>.onnx (17 MB, cached 1 year) ►  ONNX Runtime Web (WebAssembly)
+model/model.json, ort/*.wasm ──────────►  photo → preprocessing → model → result
+                                          (the photo never leaves the device)
 ```
 
-**Why these hosts.**
-- The running API uses about **430 MB RAM**, measured locally. Free Render instances have 512 MB, which is too tight.
-- Free Hugging Face CPU Spaces have far more memory and are made for ML demos.
-- Vercel is built by the Next.js team.
+**How it was verified.**
+- `ml/src/export_onnx.py` checked the ONNX model against PyTorch on all 3,089 test images: 100% agreement, 98.12% accuracy for both.
+- In headless Chromium, the real site agreed with Python on 150 of 150 test photos, with identical displayed percentages.
+- Median time from click to result was 0.13 s, on the machine used for these tests.
 
-### Step 1: Put the code on GitHub
+### Deploy on Vercel
+
+1. Sign in at vercel.com with GitHub. Choose **Add New → Project** and import `umidjon0339/plantcare-ai`.
+2. Set **Root Directory** to `frontend`. The framework is detected as Next.js, and no environment variables are needed.
+3. Press **Deploy**. You get an address like `https://plantcare-ai.vercel.app`.
+
+Every `git push` to `main` redeploys automatically. `npm run build` first copies ONNX Runtime's WebAssembly file into `public/ort/` (`scripts/copy-ort-wasm.mjs`).
+
+### Updating the model
 
 ```bash
-cd "Plant Disease Detection AI"
-git init && git add . && git status    # check: no archive/, .venv/, *.pth, node_modules/
-git commit -m "PlantCare AI"
-# Create an empty repo on github.com, then:
-git remote add origin https://github.com/<you>/plantcare-ai.git
-git branch -M main && git push -u origin main
+python -m ml.src.train --arch mobilenet_v3_large    # or any architecture
+python -m ml.src.evaluate && python -m ml.src.compare_models
+python -m ml.src.export_onnx                        # writes frontend/public/model/
+git add frontend/public/model results/onnx_export.json && git commit -m "New model" && git push
 ```
 
-`.gitignore` already keeps out the dataset, the virtual environment, `node_modules` and model weights. `artifacts/model.pth` is uploaded separately in step 2.
+The model file is named after its model id, so browsers fetch the new file instead of using a stale cached copy.
 
-### Step 2: Backend on a Hugging Face Space
+### Optional: the FastAPI server
 
-1. Create a free account at huggingface.co, then **New → Space**.
-   - **SDK:** Docker, Blank template.
-   - **Hardware:** CPU basic (free).
-   - **Name:** for example `plantcare-api`.
-2. Upload these into the Space, keeping the paths:
-   - `Dockerfile`
-   - `.dockerignore`
-   - `backend/` (whole folder)
-   - `artifacts/model.pth`
-
-   Use the web UI (**Files → Add file → Upload files**) or the CLI:
-   ```bash
-   pip install -U huggingface_hub && hf auth login
-   hf upload <you>/plantcare-api . . --repo-type=space \
-     --include "Dockerfile" ".dockerignore" "backend/**" "artifacts/model.pth" --exclude "**/__pycache__/**"
-   ```
-3. Open the Space's `README.md`. In its header between the `---` lines, set:
-   ```yaml
-   sdk: docker
-   app_port: 8000
-   ```
-4. Under **Settings → Variables**, add `PLANTCARE_CORS_ORIGINS`. Its value is your Vercel address from step 3, for example `https://plantcare-ai.vercel.app`. Come back to set it once you have that address.
-5. Wait for the build, which takes a few minutes. Then test it:
-   ```bash
-   curl https://<you>-plantcare-api.hf.space/health      # {"status":"ok","model_loaded":true}
-   ```
-
-The site needs the Space to be **Public**: a private Space blocks visitors' browsers. Free Spaces sleep after a period without use, so the first visit after a pause takes a moment to wake.
-
-Other hosts work with the same Dockerfile: Railway, Fly.io (1 GB machine), or a VPS with `docker run`. The image reads `$PORT` when the host sets it.
-
-### Step 3: Frontend on Vercel
-
-1. At vercel.com, choose **Add New → Project** and import the GitHub repo.
-2. Set **Root Directory** to `frontend`. The framework is detected as Next.js automatically.
-3. Under **Environment Variables**, add `NEXT_PUBLIC_API_URL` = `https://<you>-plantcare-api.hf.space`.
-4. Press **Deploy**. You get an address like `https://plantcare-ai.vercel.app`.
-5. Return to step 2.4 and put this address in `PLANTCARE_CORS_ORIGINS`. The Space restarts automatically.
-
-Each `git push` to `main` redeploys the site. `NEXT_PUBLIC_API_URL` is built into the page, so **redeploy** after changing it. Vercel preview deployments have different addresses; add those to `PLANTCARE_CORS_ORIGINS`, separated by commas, if you want them to work too.
-
-### Step 4: Check the live site
-
-- Open the Vercel address. The dot in the top bar should be green ("Model tayyor").
-- Upload a leaf photo and check that a result appears in both languages.
-- If the dot is red, check three things: the Space is running, the API URL has no trailing typo, and the CORS value matches the site address exactly (`https://`, no trailing slash).
+`backend/` is still a working API (`/health`, `/model-info`, `/predict?lang=uz|en`) for other apps, such as a future native mobile app. The site does not need it. To host it:
+- **Container:** the [`Dockerfile`](../Dockerfile) was built and tested locally. Running, it used about 323 MB RAM, and it reads the host's `$PORT`.
+- **Free hosts with 512 MB:** Render, Koyeb. Copy `artifacts/model.pth` into the build; it is not in git.
+- **Allowed origins:** set `PLANTCARE_CORS_ORIGINS` to the addresses allowed to call it.
 
 ### Mobile 📋 (no native app exists yet)
 
 | Level | How | Effort |
 |---|---|---|
-| **1. Mobile web** (works today) | The UI is responsive. On a phone, open the deployed URL. The file picker offers **camera or gallery**, and the image is sent to the same API. | none |
+| **1. Mobile web** (works today) | The UI is responsive. On a phone, open the deployed URL. The file picker offers **camera or gallery**, and the model runs on the phone itself. | none |
 | **2. Add to Home Screen** (ready) | The site now has a web manifest and app icons, so phones can add it to the home screen with the PlantCare icon. It still needs internet. | none |
 | **3. Native app, server model** | Build a React Native/Expo or Flutter app that takes a photo and calls the same `POST /predict`. The backend stays unchanged. | medium |
-| **4. Native app, on-device model (offline)** | Export MobileNetV3 (picked partly because it was designed for phones) to **ExecuTorch / TorchScript**, or to **ONNX → TFLite / Core ML**. Run it in the app with the same preprocessing: resize 160, centre crop, ImageNet mean/std. Ship `class_names.json` and `disease_info.json` with the app. No server needed, and it works in the field without signal. | larger |
+| **4. Native app, on-device model (offline)** | Reuse the ONNX file the website already uses (ONNX Runtime Mobile), or export to **ExecuTorch / Core ML / TFLite**. Run it in the app with the same preprocessing: resize 160, centre crop, ImageNet mean/std. Ship `class_names.json` and `disease_info.json` with the app. No server needed, and it works in the field without signal. | larger |
 
 Recommended order: **1 → 2** for a portfolio demo, then **4** if offline field use matters.
 
@@ -249,8 +215,9 @@ Recommended order: **1 → 2** for a portfolio demo, then **4** if offline field
 | ResNet18 and MobileNetV3 trained, evaluated, compared | ✅ |
 | SimpleCNN | ⚠️ partially trained (stopped at epoch 6), not test-evaluated |
 | FastAPI backend with validation, error handling, EN/UZ text | ✅ tested (52 pytest) and verified live |
-| Next.js frontend (one screen, UZ/EN, animations) | ✅ tests (17), lint, typecheck, build pass; checked in headless Chromium at 1440×900 and 390×844 |
+| Next.js frontend (one screen, UZ/EN, animations) | ✅ tests (26), lint, typecheck, build pass; checked in headless Chromium at 1440×900 and 390×844 |
 | Browser end-to-end screenshot | ❌ not taken |
 | Model card, README results section | ❌ not written yet |
-| Deployment files (Dockerfile, icons, manifest) | ✅ written; start command tested locally; Docker image **not built here** (Docker engine was not running) |
-| Cloud deployment, native mobile app | 📋 steps above, not done |
+| In-browser model (ONNX + WebAssembly) | ✅ exported and verified: 3,089/3,089 agreement with PyTorch; 150/150 in a real browser |
+| Deployment files (icons, manifest, cache headers, optional Dockerfile) | ✅ production build tested; Docker image built and tested |
+| Vercel deployment, native mobile app | 📋 steps above, not done |

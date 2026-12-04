@@ -17,9 +17,20 @@ interface UploadPanelProps {
   disabled: boolean;
   maxUploadMb: number;
   error: string | null;
+  onRetry?: () => void;
 }
 
-export function UploadPanel({ file, previewUrl, onSelect, onAnalyze, loading, disabled, maxUploadMb, error }: UploadPanelProps) {
+export function UploadPanel({
+  file,
+  previewUrl,
+  onSelect,
+  onAnalyze,
+  loading,
+  disabled,
+  maxUploadMb,
+  error,
+  onRetry,
+}: UploadPanelProps) {
   const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
@@ -138,7 +149,16 @@ export function UploadPanel({ file, previewUrl, onSelect, onAnalyze, loading, di
             className="flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            {message}
+            <span className="flex-1">{message}</span>
+            {onRetry && !problemText && (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="shrink-0 font-semibold underline underline-offset-2 hover:text-red-900 focus-visible:outline-2 focus-visible:outline-red-700"
+              >
+                {t.retry}
+              </button>
+            )}
           </motion.p>
         )}
       </AnimatePresence>

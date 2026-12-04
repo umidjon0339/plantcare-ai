@@ -1,0 +1,627 @@
+{
+ "model_id": "mobilenet_v3_large-20261203-191647",
+ "architecture": "mobilenet_v3_large",
+ "file": "mobilenet_v3_large-20261203-191647.onnx",
+ "precision": "fp32",
+ "image_size": 160,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "low_confidence_threshold": 0.6,
+ "class_names": [
+  "Pepper__bell___Bacterial_spot",
+  "Pepper__bell___healthy",
+  "Potato___Early_blight",
+  "Potato___Late_blight",
+  "Potato___healthy",
+  "Tomato_Bacterial_spot",
+  "Tomato_Early_blight",
+  "Tomato_Late_blight",
+  "Tomato_Leaf_Mold",
+  "Tomato_Septoria_leaf_spot",
+  "Tomato_Spider_mites_Two_spotted_spider_mite",
+  "Tomato__Target_Spot",
+  "Tomato__Tomato_YellowLeaf__Curl_Virus",
+  "Tomato__Tomato_mosaic_virus",
+  "Tomato_healthy"
+ ],
+ "classes": {
+  "Pepper__bell___Bacterial_spot": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "University of Minnesota Extension: Bacterial spot of tomato and pepper",
+     "url": "https://extension.umn.edu/disease-management/bacterial-spot-tomato-and-pepper"
+    },
+    {
+     "title": "NC State Extension: Bacterial spot of pepper and tomato",
+     "url": "https://content.ces.ncsu.edu/bacterial-spot-of-pepper-and-tomato"
+    }
+   ],
+   "en": {
+    "plant": "Bell pepper",
+    "condition": "Bacterial spot",
+    "description": "A bacterial disease caused by closely related Xanthomonas species. It is spread by splashing rain or irrigation water, tools and hands, and is favoured by warm, wet weather.",
+    "symptoms": [
+     "Small, water-soaked spots on leaves that turn brown to dark brown",
+     "Spots may merge, and badly affected leaves can yellow and drop",
+     "Raised, scabby spots can appear on fruit"
+    ],
+    "prevention": [
+     "Start with disease-free seed and transplants",
+     "Avoid overhead irrigation and working with plants while they are wet",
+     "Rotate away from peppers and tomatoes and remove volunteer plants",
+     "Consider resistant varieties (resistance is usually to specific races)"
+    ]
+   },
+   "uz": {
+    "plant": "Bolgar qalampiri",
+    "condition": "Bakterial dogʻlanish",
+    "description": "Xanthomonas turkumiga mansub bakteriyalar keltirib chiqaradigan kasallik. Yomgʻir yoki sugʻorish suvi sachrashi, asboblar va qoʻl orqali tarqaladi, iliq va nam havoda kuchayadi.",
+    "symptoms": [
+     "Barglarda mayda, suvli dogʻlar paydo boʻlib, jigarrang tusga kiradi",
+     "Dogʻlar qoʻshilib ketishi, kuchli zararlangan barglar sargʻayib toʻkilishi mumkin",
+     "Mevada qavariq, qoʻtirsimon dogʻlar paydo boʻlishi mumkin"
+    ],
+    "prevention": [
+     "Kasalliksiz urugʻ va koʻchat eking",
+     "Ustdan sugʻormang va nam oʻsimliklar bilan ishlamang",
+     "Almashlab eking, oʻz-oʻzidan unib chiqqan qalampir va pomidorni yoʻqoting",
+     "Chidamli navlarni tanlang (chidamlilik odatda maʼlum irqlarga nisbatan boʻladi)"
+    ]
+   }
+  },
+  "Pepper__bell___healthy": {
+   "is_healthy": true,
+   "sources": [],
+   "en": {
+    "plant": "Bell pepper",
+    "condition": "Healthy",
+    "description": "The model found no sign of the pepper conditions it was trained on (bacterial spot only). Other problems it was not trained on can still be present.",
+    "symptoms": [],
+    "prevention": [
+     "Keep checking plants regularly, especially after warm, wet weather",
+     "Water at the base of the plant rather than over the leaves"
+    ]
+   },
+   "uz": {
+    "plant": "Bolgar qalampiri",
+    "condition": "Sogʻlom",
+    "description": "Model oʻzi oʻrgatilgan qalampir kasalligi (faqat bakterial dogʻlanish) belgilarini topmadi. Model oʻrgatilmagan boshqa muammolar boʻlishi mumkin.",
+    "symptoms": [],
+    "prevention": [
+     "Oʻsimliklarni muntazam tekshirib turing, ayniqsa iliq va nam havodan keyin",
+     "Barglar ustidan emas, oʻsimlik tagidan sugʻoring"
+    ]
+   }
+  },
+  "Potato___Early_blight": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "University of Minnesota Extension: Early blight in tomato and potato",
+     "url": "https://extension.umn.edu/disease-management/early-blight-tomato-and-potato"
+    },
+    {
+     "title": "NDSU Extension: Early blight in potato (PP1892)",
+     "url": "https://www.ag.ndsu.edu/publications/crops/early-blight-in-potato/"
+    }
+   ],
+   "en": {
+    "plant": "Potato",
+    "condition": "Early blight",
+    "description": "A common fungal disease caused by Alternaria solani. The fungus survives in infected plant debris and soil, and usually appears first on older, lower leaves.",
+    "symptoms": [
+     "Dark brown leaf spots with concentric rings, giving a 'target' look",
+     "Yellowing of the leaf tissue around the spots",
+     "Lower, older leaves are affected first"
+    ],
+    "prevention": [
+     "Rotate crops and remove or bury infected plant debris",
+     "Use certified seed potatoes and keep plants well nourished",
+     "Space plants for good air circulation"
+    ]
+   },
+   "uz": {
+    "plant": "Kartoshka",
+    "condition": "Alternarioz (erta kuyish)",
+    "description": "Alternaria solani zamburugʻi keltirib chiqaradigan keng tarqalgan kasallik. Zamburugʻ kasallangan oʻsimlik qoldiqlari va tuproqda saqlanadi, odatda avval pastki, qari barglarda paydo boʻladi.",
+    "symptoms": [
+     "Konsentrik halqali toʻq jigarrang dogʻlar («nishon» koʻrinishi)",
+     "Dogʻlar atrofidagi barg toʻqimasining sargʻayishi",
+     "Avval pastki, qari barglar zararlanadi"
+    ],
+    "prevention": [
+     "Almashlab eking, kasallangan qoldiqlarni yigʻishtiring yoki koʻmib yuboring",
+     "Sertifikatlangan urugʻlik kartoshka eking va oʻsimliklarni yaxshi oziqlantiring",
+     "Havo yaxshi aylanishi uchun oʻsimliklarni siyrak eking"
+    ]
+   }
+  },
+  "Potato___Late_blight": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "University of Minnesota Extension: Late blight",
+     "url": "https://extension.umn.edu/disease-management/late-blight"
+    },
+    {
+     "title": "Penn State Extension: Tomato-potato late blight in the home garden",
+     "url": "https://extension.psu.edu/tomato-potato-late-blight-in-the-home-garden"
+    }
+   ],
+   "en": {
+    "plant": "Potato",
+    "condition": "Late blight",
+    "description": "A serious, fast-spreading disease caused by the water mould Phytophthora infestans. It is favoured by cool, wet weather and spreads by wind and rain, often across whole regions.",
+    "symptoms": [
+     "Irregular, water-soaked, grey-green to brown leaf lesions",
+     "White, fuzzy growth on the underside of lesions in humid conditions",
+     "Brown lesions on stems; tubers may develop a reddish-brown rot"
+    ],
+    "prevention": [
+     "Plant certified, disease-free seed potatoes",
+     "Scout plants frequently during cool, wet weather",
+     "Remove and destroy infected plants (do not compost them)",
+     "Report suspected cases to a local extension service"
+    ]
+   },
+   "uz": {
+    "plant": "Kartoshka",
+    "condition": "Fitoftoroz (kech kuyish)",
+    "description": "Phytophthora infestans suv mogʻori keltirib chiqaradigan, tez tarqaladigan xavfli kasallik. Salqin va nam havoda kuchayadi, shamol va yomgʻir bilan koʻpincha butun hududlarga tarqaladi.",
+    "symptoms": [
+     "Barglarda notekis, suvli, kulrang-yashildan jigarranggacha boʻlgan dogʻlar",
+     "Nam havoda dogʻlar ostida oq, momiqsimon gʻubor",
+     "Poyada jigarrang dogʻlar; tuganaklarda qizgʻish-jigarrang chirish boʻlishi mumkin"
+    ],
+    "prevention": [
+     "Sertifikatlangan, kasalliksiz urugʻlik kartoshka eking",
+     "Salqin, nam havoda oʻsimliklarni tez-tez tekshiring",
+     "Kasallangan oʻsimliklarni olib tashlab, yoʻq qiling (kompostga solmang)",
+     "Gumon qilingan holatlarni mahalliy agroxizmatga xabar qiling"
+    ]
+   }
+  },
+  "Potato___healthy": {
+   "is_healthy": true,
+   "sources": [],
+   "en": {
+    "plant": "Potato",
+    "condition": "Healthy",
+    "description": "The model found no sign of the potato conditions it was trained on (early blight and late blight). Other problems it was not trained on can still be present.",
+    "symptoms": [],
+    "prevention": [
+     "Keep scouting, particularly during cool, wet periods when late blight spreads",
+     "Use certified seed potatoes and rotate crops"
+    ]
+   },
+   "uz": {
+    "plant": "Kartoshka",
+    "condition": "Sogʻlom",
+    "description": "Model oʻzi oʻrgatilgan kartoshka kasalliklari (alternarioz va fitoftoroz) belgilarini topmadi. Model oʻrgatilmagan boshqa muammolar boʻlishi mumkin.",
+    "symptoms": [],
+    "prevention": [
+     "Tekshirishda davom eting, ayniqsa fitoftoroz tarqaladigan salqin, nam davrlarda",
+     "Sertifikatlangan urugʻlik kartoshka eking va almashlab eking"
+    ]
+   }
+  },
+  "Tomato_Bacterial_spot": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "University of Minnesota Extension: Bacterial spot of tomato and pepper",
+     "url": "https://extension.umn.edu/disease-management/bacterial-spot-tomato-and-pepper"
+    },
+    {
+     "title": "NC State Extension: Bacterial spot of pepper and tomato",
+     "url": "https://content.ces.ncsu.edu/bacterial-spot-of-pepper-and-tomato"
+    }
+   ],
+   "en": {
+    "plant": "Tomato",
+    "condition": "Bacterial spot",
+    "description": "A bacterial disease caused by closely related Xanthomonas species. It spreads in splashing water and on tools and hands, and thrives in warm, rainy weather. Infected plants cannot be cured.",
+    "symptoms": [
+     "Small, dark, greasy-looking spots on leaves, sometimes with a yellow halo",
+     "Spots may merge, causing leaves to yellow and drop",
+     "Small, raised, scabby spots on fruit"
+    ],
+    "prevention": [
+     "Use disease-free seed and transplants; discard infected transplants",
+     "Avoid overhead watering and handling wet plants",
+     "Rotate crops and remove tomato and pepper volunteers"
+    ]
+   },
+   "uz": {
+    "plant": "Pomidor",
+    "condition": "Bakterial dogʻlanish",
+    "description": "Xanthomonas turkumiga mansub bakteriyalar keltirib chiqaradigan kasallik. Sachragan suv, asboblar va qoʻl orqali tarqaladi, iliq yomgʻirli havoda kuchayadi. Kasallangan oʻsimlikni davolab boʻlmaydi.",
+    "symptoms": [
+     "Barglarda mayda, toʻq, yogʻsimon dogʻlar, baʼzan sariq hoshiya bilan",
+     "Dogʻlar qoʻshilib, barglar sargʻayib toʻkilishi mumkin",
+     "Mevada mayda, qavariq, qoʻtirsimon dogʻlar"
+    ],
+    "prevention": [
+     "Kasalliksiz urugʻ va koʻchat eking; kasallangan koʻchatlarni tashlab yuboring",
+     "Ustdan sugʻormang va nam oʻsimliklarga tegmang",
+     "Almashlab eking, oʻz-oʻzidan unib chiqqan pomidor va qalampirni yoʻqoting"
+    ]
+   }
+  },
+  "Tomato_Early_blight": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "University of Minnesota Extension: Early blight in tomato and potato",
+     "url": "https://extension.umn.edu/disease-management/early-blight-tomato-and-potato"
+    }
+   ],
+   "en": {
+    "plant": "Tomato",
+    "condition": "Early blight",
+    "description": "One of the most common tomato diseases, caused by Alternaria species. It survives in plant debris, soil and on seed, and starts on lower, older leaves.",
+    "symptoms": [
+     "Brown leaf spots with concentric rings ('target' pattern)",
+     "Yellow tissue around the spots; affected lower leaves drop",
+     "Dark, sunken lesions can form on stems and fruit"
+    ],
+    "prevention": [
+     "Choose resistant or tolerant varieties",
+     "Mulch and avoid overhead watering to reduce soil splash",
+     "Remove affected lower leaves early and clear debris after harvest",
+     "Rotate crops"
+    ]
+   },
+   "uz": {
+    "plant": "Pomidor",
+    "condition": "Alternarioz (erta kuyish)",
+    "description": "Alternaria zamburugʻlari keltirib chiqaradigan eng keng tarqalgan pomidor kasalliklaridan biri. Oʻsimlik qoldiqlari, tuproq va urugʻda saqlanadi, pastki, qari barglardan boshlanadi.",
+    "symptoms": [
+     "Konsentrik halqali jigarrang dogʻlar («nishon» shakli)",
+     "Dogʻlar atrofi sargʻayadi; zararlangan pastki barglar toʻkiladi",
+     "Poya va mevada toʻq, botiq dogʻlar paydo boʻlishi mumkin"
+    ],
+    "prevention": [
+     "Chidamli yoki bardoshli navlarni tanlang",
+     "Tuproq sachrashini kamaytirish uchun mulchalang, ustdan sugʻormang",
+     "Zararlangan pastki barglarni erta olib tashlang, hosildan keyin qoldiqlarni tozalang",
+     "Almashlab eking"
+    ]
+   }
+  },
+  "Tomato_Late_blight": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "University of Minnesota Extension: Late blight",
+     "url": "https://extension.umn.edu/disease-management/late-blight"
+    },
+    {
+     "title": "UMass Extension: Late blight on tomatoes and potatoes",
+     "url": "https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/late-blight-on-tomatoes-potatoes"
+    }
+   ],
+   "en": {
+    "plant": "Tomato",
+    "condition": "Late blight",
+    "description": "A destructive disease caused by the water mould Phytophthora infestans. It spreads quickly by wind and rain in cool, wet weather and can kill plants within days.",
+    "symptoms": [
+     "Large, irregular, water-soaked leaf lesions that turn brown",
+     "White growth on lesion edges in humid conditions",
+     "Brown stem lesions and firm, greasy brown patches on fruit"
+    ],
+    "prevention": [
+     "Inspect transplants before planting",
+     "Scout often in cool, wet weather and remove infected plants",
+     "Do not compost infected material",
+     "Consider resistant varieties"
+    ]
+   },
+   "uz": {
+    "plant": "Pomidor",
+    "condition": "Fitoftoroz (kech kuyish)",
+    "description": "Phytophthora infestans suv mogʻori keltirib chiqaradigan halokatli kasallik. Salqin, nam havoda shamol va yomgʻir bilan tez tarqaladi va oʻsimlikni bir necha kunda nobud qilishi mumkin.",
+    "symptoms": [
+     "Barglarda katta, notekis, suvli dogʻlar, keyinchalik jigarrang tusga kiradi",
+     "Nam havoda dogʻ chetlarida oq gʻubor",
+     "Poyada jigarrang dogʻlar, mevada qattiq, yogʻsimon jigarrang joylar"
+    ],
+    "prevention": [
+     "Ekishdan oldin koʻchatlarni tekshiring",
+     "Salqin, nam havoda tez-tez tekshirib, kasallangan oʻsimliklarni olib tashlang",
+     "Kasallangan qoldiqlarni kompostga solmang",
+     "Chidamli navlarni tanlang"
+    ]
+   }
+  },
+  "Tomato_Leaf_Mold": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "UMass Extension: Tomato leaf mold",
+     "url": "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/tomato-leaf-mold"
+    },
+    {
+     "title": "University of Minnesota Extension: Leaf mold of tomato",
+     "url": "https://extension.umn.edu/disease-management/tomato-leaf-mold"
+    }
+   ],
+   "en": {
+    "plant": "Tomato",
+    "condition": "Leaf mold",
+    "description": "A fungal disease caused by Passalora fulva (formerly Fulvia / Cladosporium fulvum). It is mainly a problem in greenhouses and high tunnels where relative humidity stays above about 85%.",
+    "symptoms": [
+     "Pale green to yellow patches on the upper leaf surface",
+     "Olive-green to greyish-brown velvety mould on the underside of those patches",
+     "Affected leaves wither and may drop"
+    ],
+    "prevention": [
+     "Keep humidity down with ventilation, fans and adequate plant spacing",
+     "Avoid wetting leaves when watering",
+     "Remove crop residue and clean structures between crops",
+     "Consider resistant varieties"
+    ]
+   },
+   "uz": {
+    "plant": "Pomidor",
+    "condition": "Barg mogʻori (kladosporioz)",
+    "description": "Passalora fulva (avvalgi nomi Fulvia / Cladosporium fulvum) zamburugʻi keltirib chiqaradigan kasallik. Asosan nisbiy namlik taxminan 85% dan yuqori boʻlgan issiqxonalarda uchraydi.",
+    "symptoms": [
+     "Bargning ustki tomonida och yashil yoki sariq dogʻlar",
+     "Shu dogʻlar ostida zaytun-yashil yoki kulrang-jigarrang baxmalsimon mogʻor",
+     "Zararlangan barglar soʻlib, toʻkilishi mumkin"
+    ],
+    "prevention": [
+     "Shamollatish, ventilyator va yetarli oraliq bilan namlikni pasaytiring",
+     "Sugʻorishda barglarni hoʻllamang",
+     "Ekinlar orasida qoldiqlarni olib tashlang va inshootlarni tozalang",
+     "Chidamli navlarni tanlang"
+    ]
+   }
+  },
+  "Tomato_Septoria_leaf_spot": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "UMass Extension: Septoria leaf spot",
+     "url": "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/solanaceous-septoria-leaf-spot"
+    },
+    {
+     "title": "Wisconsin Horticulture: Septoria leaf spot",
+     "url": "https://hort.extension.wisc.edu/articles/septoria-leaf-spot/"
+    }
+   ],
+   "en": {
+    "plant": "Tomato",
+    "condition": "Septoria leaf spot",
+    "description": "A fungal disease caused by Septoria lycopersici, most severe during long periods of wet, humid weather. It survives on plant debris.",
+    "symptoms": [
+     "Many small, round spots with dark borders and tan or grey centres",
+     "Tiny black specks (fruiting bodies) in the centres of spots",
+     "Starts on lower leaves; heavy infection causes leaf drop"
+    ],
+    "prevention": [
+     "Rotate crops and remove infested plant debris",
+     "Avoid overhead watering and improve air circulation",
+     "Use resistant varieties where available"
+    ]
+   },
+   "uz": {
+    "plant": "Pomidor",
+    "condition": "Septorioz dogʻlanish",
+    "description": "Septoria lycopersici zamburugʻi keltirib chiqaradigan kasallik, uzoq davom etgan nam havoda eng kuchli boʻladi. Oʻsimlik qoldiqlarida saqlanadi.",
+    "symptoms": [
+     "Toʻq hoshiyali, oʻrtasi och jigarrang yoki kulrang koʻplab mayda yumaloq dogʻlar",
+     "Dogʻlar oʻrtasida mayda qora nuqtalar (meva tanachalari)",
+     "Pastki barglardan boshlanadi; kuchli zararlanishda barglar toʻkiladi"
+    ],
+    "prevention": [
+     "Almashlab eking va zararlangan qoldiqlarni olib tashlang",
+     "Ustdan sugʻormang va havo aylanishini yaxshilang",
+     "Mavjud boʻlsa, chidamli navlardan foydalaning"
+    ]
+   }
+  },
+  "Tomato_Spider_mites_Two_spotted_spider_mite": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "UC IPM: Spider mites",
+     "url": "https://ipm.ucanr.edu/home-and-landscape/spider-mites/"
+    },
+    {
+     "title": "UMass Extension: Two-spotted spider mite",
+     "url": "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/two-spotted-spider-mite"
+    }
+   ],
+   "en": {
+    "plant": "Tomato",
+    "condition": "Two-spotted spider mite damage",
+    "description": "Damage from Tetranychus urticae, a tiny pest (not a pathogen) that feeds on the underside of leaves. Populations build quickly in hot, dry, dusty conditions.",
+    "symptoms": [
+     "Fine yellow or white speckling (stippling) on leaves",
+     "Fine webbing on the underside of leaves",
+     "Leaves turn bronze or yellow and dry out under heavy feeding"
+    ],
+    "prevention": [
+     "Check the underside of older leaves regularly; act early",
+     "Avoid water stress, dusty conditions and excess nitrogen",
+     "Protect natural enemies such as predatory mites"
+    ]
+   },
+   "uz": {
+    "plant": "Pomidor",
+    "condition": "Oʻrgimchakkana zarari",
+    "description": "Tetranychus urticae — barg ostida oziqlanadigan mayda zararkunanda (kasallik qoʻzgʻatuvchisi emas) zarari. Issiq, quruq va changli sharoitda tez koʻpayadi.",
+    "symptoms": [
+     "Barglarda mayda sariq yoki oq nuqtachalar",
+     "Barg ostida ingichka oʻrgimchak toʻri",
+     "Kuchli zararlanishda barglar bronza yoki sariq tusga kirib quriydi"
+    ],
+    "prevention": [
+     "Qari barglarning ostini muntazam tekshiring va erta chora koʻring",
+     "Suv tanqisligi, chang va ortiqcha azotdan saqlaning",
+     "Yirtqich kanalar kabi tabiiy kushandalarni asrang"
+    ]
+   }
+  },
+  "Tomato__Target_Spot": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "UF/IFAS Extension: Target spot of tomato (PP351)",
+     "url": "https://edis.ifas.ufl.edu/publication/PP351"
+    }
+   ],
+   "en": {
+    "plant": "Tomato",
+    "condition": "Target spot",
+    "description": "A fungal disease caused by Corynespora cassiicola, favoured by warm, humid weather and long periods of leaf wetness. Early lesions are easily mistaken for bacterial spot or early blight.",
+    "symptoms": [
+     "Small brown leaf spots that enlarge into lesions with light centres and dark concentric rings",
+     "Yellowing around lesions and leaf drop",
+     "Sunken, pitted spots on fruit"
+    ],
+    "prevention": [
+     "Improve air flow and reduce leaf wetness",
+     "Remove crop residue promptly after harvest",
+     "Scout carefully to avoid confusing it with other leaf spots"
+    ]
+   },
+   "uz": {
+    "plant": "Pomidor",
+    "condition": "Nishonsimon dogʻlanish",
+    "description": "Corynespora cassiicola zamburugʻi keltirib chiqaradigan kasallik, iliq, nam havo va barglarning uzoq hoʻl turishi bilan kuchayadi. Dastlabki dogʻlarni bakterial dogʻlanish yoki alternarioz bilan adashtirish oson.",
+    "symptoms": [
+     "Mayda jigarrang dogʻlar kattalashib, oʻrtasi och, toʻq konsentrik halqali dogʻlarga aylanadi",
+     "Dogʻlar atrofi sargʻayadi va barglar toʻkiladi",
+     "Mevada botiq, chuqurchali dogʻlar"
+    ],
+    "prevention": [
+     "Havo aylanishini yaxshilang va barglar namligini kamaytiring",
+     "Hosildan keyin qoldiqlarni tezda olib tashlang",
+     "Boshqa dogʻlanishlar bilan adashtirmaslik uchun diqqat bilan tekshiring"
+    ]
+   }
+  },
+  "Tomato__Tomato_YellowLeaf__Curl_Virus": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "NC State Extension: Tomato yellow leaf curl virus",
+     "url": "https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus"
+    },
+    {
+     "title": "UF/IFAS Extension: Tomato yellow leaf curl virus (IN1430)",
+     "url": "https://ask.ifas.ufl.edu/publication/IN1430"
+    }
+   ],
+   "en": {
+    "plant": "Tomato",
+    "condition": "Tomato yellow leaf curl virus",
+    "description": "A viral disease (TYLCV) spread by the sweetpotato whitefly (Bemisia tabaci). Infected plants cannot be cured; management focuses on whiteflies and resistant varieties.",
+    "symptoms": [
+     "Yellowing of young leaves, especially at the margins",
+     "Leaves curl upward and become small and crumpled",
+     "Stunted, bushy plants and flower drop"
+    ],
+    "prevention": [
+     "Use virus-free transplants and TYLCV-resistant varieties",
+     "Monitor and manage whiteflies (e.g. sticky traps, insect netting)",
+     "Remove and destroy infected plants and old crops promptly"
+    ]
+   },
+   "uz": {
+    "plant": "Pomidor",
+    "condition": "Barg sargʻayib buralish virusi",
+    "description": "Tamaki oqqanoti (Bemisia tabaci) tarqatadigan virusli kasallik (TYLCV). Kasallangan oʻsimlikni davolab boʻlmaydi; kurash oqqanotlarga qarshi choralar va chidamli navlarga qaratiladi.",
+    "symptoms": [
+     "Yosh barglarning, ayniqsa chetlarining sargʻayishi",
+     "Barglar yuqoriga buralib, mayda va burishgan boʻlib qoladi",
+     "Oʻsimlik pakana, butasimon boʻlib qoladi, gullari toʻkiladi"
+    ],
+    "prevention": [
+     "Virussiz koʻchatlar va TYLCVga chidamli navlardan foydalaning",
+     "Oqqanotlarni kuzatib, ularga qarshi kurashing (masalan, yopishqoq tuzoqlar, hasharot toʻri)",
+     "Kasallangan oʻsimliklar va eski ekinlarni tezda olib tashlab, yoʻq qiling"
+    ]
+   }
+  },
+  "Tomato__Tomato_mosaic_virus": {
+   "is_healthy": false,
+   "sources": [
+    {
+     "title": "Ohio State University: Tomato mosaic",
+     "url": "https://u.osu.edu/vegetablediseasefacts/?p=1269"
+    },
+    {
+     "title": "Utah State University Extension: Tobacco mosaic virus and tomato mosaic virus",
+     "url": "https://extension.usu.edu/pests/ipm/notes_ag/veg-TMV-ToMV"
+    }
+   ],
+   "en": {
+    "plant": "Tomato",
+    "condition": "Tomato mosaic virus",
+    "description": "A very stable virus (ToMV), closely related to tobacco mosaic virus. It spreads on seed, hands, tools and plant contact, and can survive for years in plant debris. Laboratory testing is needed to confirm it.",
+    "symptoms": [
+     "Light- and dark-green mottled (mosaic) pattern on leaves",
+     "Distorted, fern-like or curled leaves",
+     "Stunting and uneven fruit ripening"
+    ],
+    "prevention": [
+     "Use resistant varieties (often marked 'ToMV') and clean seed",
+     "Wash hands and disinfect tools between plants",
+     "Remove infected plants and their debris"
+    ]
+   },
+   "uz": {
+    "plant": "Pomidor",
+    "condition": "Pomidor mozaika virusi",
+    "description": "Tamaki mozaika virusiga yaqin, juda chidamli virus (ToMV). Urugʻ, qoʻl, asboblar va oʻsimliklarning bir-biriga tegishi orqali tarqaladi, oʻsimlik qoldiqlarida yillab saqlanishi mumkin. Aniqlash uchun laboratoriya tahlili kerak.",
+    "symptoms": [
+     "Barglarda och va toʻq yashil ola-bula (mozaika) naqsh",
+     "Qiyshaygan, paporotniksimon yoki buralgan barglar",
+     "Oʻsishdan qolish va mevalarning notekis pishishi"
+    ],
+    "prevention": [
+     "Chidamli navlar (koʻpincha «ToMV» belgili) va toza urugʻdan foydalaning",
+     "Oʻsimliklar orasida qoʻlni yuving va asboblarni dezinfeksiya qiling",
+     "Kasallangan oʻsimliklar va ularning qoldiqlarini olib tashlang"
+    ]
+   }
+  },
+  "Tomato_healthy": {
+   "is_healthy": true,
+   "sources": [],
+   "en": {
+    "plant": "Tomato",
+    "condition": "Healthy",
+    "description": "The model found no sign of the tomato conditions it was trained on. Other problems it was not trained on can still be present.",
+    "symptoms": [],
+    "prevention": [
+     "Keep inspecting lower and older leaves, where many diseases start",
+     "Water at the base, mulch, and space plants for air flow"
+    ]
+   },
+   "uz": {
+    "plant": "Pomidor",
+    "condition": "Sogʻlom",
+    "description": "Model oʻzi oʻrgatilgan pomidor kasalliklari belgilarini topmadi. Model oʻrgatilmagan boshqa muammolar boʻlishi mumkin.",
+    "symptoms": [],
+    "prevention": [
+     "Koʻp kasalliklar boshlanadigan pastki va qari barglarni tekshirib turing",
+     "Tagidan sugʻoring, mulchalang va havo aylanishi uchun oraliq qoldiring"
+    ]
+   }
+  }
+ }
+}

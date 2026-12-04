@@ -6,16 +6,15 @@ import { motion } from "motion/react";
 import { setLang, useLanguage } from "@/components/LanguageProvider";
 import { LANGUAGES } from "@/lib/i18n";
 
-export type ServerStatus = "checking" | "ready" | "noModel" | "offline";
+export type ModelStatus = "loading" | "ready" | "error";
 
-const DOT: Record<ServerStatus, string> = {
-  checking: "bg-neutral-400",
+const DOT: Record<ModelStatus, string> = {
+  loading: "bg-amber-500",
   ready: "bg-green-600",
-  noModel: "bg-amber-500",
-  offline: "bg-red-600",
+  error: "bg-red-600",
 };
 
-export function TopBar({ status, onInfo }: { status: ServerStatus; onInfo: () => void }) {
+export function TopBar({ status, progress, onInfo }: { status: ModelStatus; progress: number | null; onInfo: () => void }) {
   const { lang, t } = useLanguage();
   return (
     <header className="border-b border-neutral-200/80 bg-white/80 backdrop-blur">
@@ -32,12 +31,19 @@ export function TopBar({ status, onInfo }: { status: ServerStatus; onInfo: () =>
         <div className="flex items-center gap-2 sm:gap-3">
           <p className="flex items-center gap-1.5 text-xs text-neutral-500" role="status" data-testid="server-status">
             <span className="relative flex h-2 w-2">
-              {status === "ready" && (
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60 motion-reduce:hidden" />
+              {status !== "error" && (
+                <span
+                  className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 motion-reduce:hidden ${
+                    status === "ready" ? "bg-green-500" : "bg-amber-400"
+                  }`}
+                />
               )}
               <span className={`relative inline-flex h-2 w-2 rounded-full ${DOT[status]}`} />
             </span>
-            <span className="sr-only sm:not-sr-only">{t.status[status]}</span>
+            <span className="sr-only sm:not-sr-only">
+              {t.status[status]}
+              {status === "loading" && progress !== null && ` ${Math.round(progress * 100)}%`}
+            </span>
           </p>
 
           <button
