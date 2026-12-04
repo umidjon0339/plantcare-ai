@@ -1,0 +1,81 @@
+{
+  "model_id": "simple_cnn-20261203-192948",
+  "config": {
+    "arch": "simple_cnn",
+    "data_dir": null,
+    "image_size": 160,
+    "batch_size": 32,
+    "epochs": 12,
+    "head_epochs": 0,
+    "lr": 0.001,
+    "backbone_lr_factor": 0.1,
+    "weight_decay": 0.0001,
+    "patience": 3,
+    "num_workers": 2,
+    "threads": 8,
+    "seed": 42,
+    "smoke": false
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "phase": "full",
+      "lr": 0.001,
+      "train_loss": 1.2068041497539888,
+      "train_acc": 0.6132715195128702,
+      "val_loss": 0.7901099490487156,
+      "val_acc": 0.7436228608330643,
+      "seconds": 381.3,
+      "best": true
+    },
+    {
+      "epoch": 2,
+      "phase": "full",
+      "lr": 0.0009829629131445341,
+      "train_loss": 0.6874458519765092,
+      "train_acc": 0.777331857182397,
+      "val_loss": 0.6317791641817041,
+      "val_acc": 0.7768808524378431,
+      "seconds": 372.7,
+      "best": true
+    },
+    {
+      "epoch": 3,
+      "phase": "full",
+      "lr": 0.0009330127018922195,
+      "train_loss": 0.4949056411792524,
+      "train_acc": 0.8363548297813451,
+      "val_loss": 0.3528465898548129,
+      "val_acc": 0.8905392315143688,
+      "seconds": 374.9,
+      "best": true
+    },
+    {
+      "epoch": 4,
+      "phase": "full",
+      "lr": 0.0008535533905932737,
+      "train_loss": 0.3930929010260181,
+      "train_acc": 0.8735123166343759,
+      "val_loss": 0.6260207881624752,
+      "val_acc": 0.7852760736196319,
+      "seconds": 375.5,
+      "best": false
+    },
+    {
+      "epoch": 5,
+      "phase": "full",
+      "lr": 0.00075,
+      "train_loss": 0.3282306698874493,
+      "train_acc": 0.8928867976750623,
+      "val_loss": 0.20129562912025892,
+      "val_acc": 0.9405876654827252,
+      "seconds": 378.1,
+      "best": true
+    }
+  ],
+  "interrupted": true,
+  "best_val_acc": 0.9405876654827252,
+  "total_seconds": 2200.4,
+  "peak_rss_mb": 1138.0,
+  "checkpoint": "artifacts/experiments/simple_cnn.pth"
+}

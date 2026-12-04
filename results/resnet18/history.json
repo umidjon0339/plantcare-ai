@@ -1,0 +1,92 @@
+{
+  "model_id": "resnet18-20261203-184902",
+  "config": {
+    "arch": "resnet18",
+    "data_dir": null,
+    "image_size": 160,
+    "batch_size": 32,
+    "epochs": 6,
+    "head_epochs": 2,
+    "lr": 0.001,
+    "backbone_lr_factor": 0.1,
+    "weight_decay": 0.0001,
+    "patience": 3,
+    "num_workers": 2,
+    "threads": 8,
+    "seed": 42,
+    "smoke": false
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "phase": "head",
+      "lr": 0.001,
+      "train_loss": 1.0367723017262844,
+      "train_acc": 0.6970661500138389,
+      "val_loss": 0.6671339453498433,
+      "val_acc": 0.7949628672909267,
+      "seconds": 209.9,
+      "best": true
+    },
+    {
+      "epoch": 2,
+      "phase": "head",
+      "lr": 0.0005,
+      "train_loss": 0.6118543793496549,
+      "train_acc": 0.8160808192637697,
+      "val_loss": 0.5826476814479723,
+      "val_acc": 0.8114304165321279,
+      "seconds": 207.2,
+      "best": true
+    },
+    {
+      "epoch": 3,
+      "phase": "finetune",
+      "lr": 0.001,
+      "train_loss": 0.33341936970327063,
+      "train_acc": 0.8898422363686687,
+      "val_loss": 0.1617252675706354,
+      "val_acc": 0.949628672909267,
+      "seconds": 316.1,
+      "best": true
+    },
+    {
+      "epoch": 4,
+      "phase": "finetune",
+      "lr": 0.0008535533905932737,
+      "train_loss": 0.1500255389970622,
+      "train_acc": 0.9487960143924716,
+      "val_loss": 0.09442327685806326,
+      "val_acc": 0.9667420083952212,
+      "seconds": 337.3,
+      "best": true
+    },
+    {
+      "epoch": 5,
+      "phase": "finetune",
+      "lr": 0.0005,
+      "train_loss": 0.09328903817065698,
+      "train_acc": 0.9677553279822861,
+      "val_loss": 0.07428397148324933,
+      "val_acc": 0.97513722957701,
+      "seconds": 296.4,
+      "best": true
+    },
+    {
+      "epoch": 6,
+      "phase": "finetune",
+      "lr": 0.00014644660940672628,
+      "train_loss": 0.06033327368828124,
+      "train_acc": 0.9786188762800997,
+      "val_loss": 0.05834387698727108,
+      "val_acc": 0.9809493057797869,
+      "seconds": 294.0,
+      "best": true
+    }
+  ],
+  "interrupted": false,
+  "best_val_acc": 0.9809493057797869,
+  "total_seconds": 1661.4,
+  "peak_rss_mb": 812.7,
+  "checkpoint": "artifacts/experiments/resnet18.pth"
+}

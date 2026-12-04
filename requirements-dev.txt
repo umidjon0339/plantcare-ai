@@ -1,0 +1,4 @@
+# Everything, plus test tooling.
+-r ml/requirements.txt
+pytest==9.2.0
+httpx==0.29.0

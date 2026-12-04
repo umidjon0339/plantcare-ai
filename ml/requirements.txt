@@ -1,0 +1,4 @@
+# Training, evaluation and charts (includes everything the backend needs).
+-r ../backend/requirements.txt
+scikit-learn==1.9.1
+matplotlib==3.11.2

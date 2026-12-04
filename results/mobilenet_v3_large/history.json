@@ -1,0 +1,92 @@
+{
+  "model_id": "mobilenet_v3_large-20261203-191647",
+  "config": {
+    "arch": "mobilenet_v3_large",
+    "data_dir": null,
+    "image_size": 160,
+    "batch_size": 32,
+    "epochs": 6,
+    "head_epochs": 2,
+    "lr": 0.001,
+    "backbone_lr_factor": 0.1,
+    "weight_decay": 0.0001,
+    "patience": 3,
+    "num_workers": 2,
+    "threads": 8,
+    "seed": 42,
+    "smoke": false
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "phase": "head",
+      "lr": 0.001,
+      "train_loss": 0.5162924508407708,
+      "train_acc": 0.8305424854691392,
+      "val_loss": 0.32578265739133905,
+      "val_acc": 0.8908621246367452,
+      "seconds": 121.2,
+      "best": true
+    },
+    {
+      "epoch": 2,
+      "phase": "head",
+      "lr": 0.0005,
+      "train_loss": 0.23246648372531167,
+      "train_acc": 0.9227096595626902,
+      "val_loss": 0.2583110581050198,
+      "val_acc": 0.9124959638359703,
+      "seconds": 95.4,
+      "best": true
+    },
+    {
+      "epoch": 3,
+      "phase": "finetune",
+      "lr": 0.001,
+      "train_loss": 0.2915634745884034,
+      "train_acc": 0.9047882646000553,
+      "val_loss": 0.1452250117517245,
+      "val_acc": 0.95027445915402,
+      "seconds": 140.8,
+      "best": true
+    },
+    {
+      "epoch": 4,
+      "phase": "finetune",
+      "lr": 0.0008535533905932737,
+      "train_loss": 0.10369120054606863,
+      "train_acc": 0.9657486853030722,
+      "val_loss": 0.06446125677118873,
+      "val_acc": 0.9764288020665159,
+      "seconds": 139.3,
+      "best": true
+    },
+    {
+      "epoch": 5,
+      "phase": "finetune",
+      "lr": 0.0005,
+      "train_loss": 0.0595098198794907,
+      "train_acc": 0.9793108220315527,
+      "val_loss": 0.061057094951243854,
+      "val_acc": 0.9770745883112689,
+      "seconds": 139.6,
+      "best": true
+    },
+    {
+      "epoch": 6,
+      "phase": "finetune",
+      "lr": 0.00014644660940672628,
+      "train_loss": 0.040788835669895274,
+      "train_acc": 0.9852615554940493,
+      "val_loss": 0.04753936995855302,
+      "val_acc": 0.9822408782692928,
+      "seconds": 140.6,
+      "best": true
+    }
+  ],
+  "interrupted": false,
+  "best_val_acc": 0.9822408782692928,
+  "total_seconds": 777.2,
+  "peak_rss_mb": 767.1,
+  "checkpoint": "artifacts/experiments/mobilenet_v3_large.pth"
+}

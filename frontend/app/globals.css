@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background-image: radial-gradient(circle at 50% -20%, var(--color-green-100) 0%, transparent 55%);
+}

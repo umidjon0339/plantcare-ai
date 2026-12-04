@@ -1,0 +1,37 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js (see also frontend/.gitignore)
+node_modules/
+frontend/.next/
+frontend/out/
+
+# Datasets: never commit images (download separately, see dataset/README.md)
+dataset/*
+!dataset/README.md
+archive/
+archive.zip
+*.zip
+
+# Model weights and generated logs
+artifacts/*.pth
+artifacts/experiments/
+results/logs/
+results/*_smoke/
+*.tmp
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
